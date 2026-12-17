@@ -1,0 +1,110 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+  background: #1a1a1a;
+  border-radius: 10px;
+}
+
+.skeleton-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.07),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s infinite;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-title {
+  width: 120px;
+  height: 20px;
+}
+
+.skeleton-date {
+  width: 110px;
+  height: 24px;
+}
+
+.skeleton-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.skeleton-button {
+  width: 38px;
+  height: 38px;
+}
+
+.skeleton-chart {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  margin: 0 auto;
+}
+
+.skeleton-label {
+  width: 60px;
+  height: 12px;
+  margin: 0 auto 6px;
+}
+
+.skeleton-value {
+  width: 80px;
+  height: 16px;
+  margin: 0 auto;
+}
+
+.skeleton-pill {
+  width: 70px;
+  height: 30px;
+  border-radius: 15px;
+}
+
+.skeleton-input {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.skeleton-action {
+  flex: 1;
+  height: 46px;
+  border-radius: 14px;
+}
+
+.skeleton-row {
+  width: 100%;
+  height: 52px;
+  border-radius: 12px;
+  margin-top: 6px;
+}
+
+@media (max-width: 360px) {
+  .skeleton-chart {
+    width: 170px;
+    height: 170px;
+  }
+}

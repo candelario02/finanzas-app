@@ -21,6 +21,23 @@ describe("TransactionForm", () => {
     expect(screen.getByPlaceholderText("Detalle...")).toHaveValue("Comida 🍔");
   });
 
+  it("muestra skeleton de etiquetas mientras cargan", () => {
+    const { container } = render(
+      <TransactionForm
+        tags={tags}
+        tagsReady={false}
+        onRegistrar={vi.fn()}
+        onOpenTagEditor={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByText("Comida 🍔")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "⚙️" }),
+    ).not.toBeInTheDocument();
+    expect(container.querySelectorAll(".tag-skeleton")).toHaveLength(4);
+  });
+
   it("registra un ingreso y limpia los campos si la operación tiene éxito", async () => {
     const user = userEvent.setup();
     const onRegistrar = vi.fn().mockResolvedValue(true);

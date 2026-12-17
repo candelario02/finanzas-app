@@ -1,7 +1,12 @@
 import { useState } from "react";
 import "./TransactionForm.css";
 
-export default function TransactionForm({ tags, onRegistrar, onOpenTagEditor }) {
+export default function TransactionForm({
+  tags,
+  tagsReady = true,
+  onRegistrar,
+  onOpenTagEditor,
+}) {
   const [nombre, setNombre] = useState("");
   const [monto, setMonto] = useState("");
 
@@ -16,22 +21,34 @@ export default function TransactionForm({ tags, onRegistrar, onOpenTagEditor }) 
   return (
     <div className="input-section">
       <div className="quick-tags">
-        {tags.map((t, i) => (
-          <button
-            key={`${t}-${i}`}
-            className="tag-btn"
-            onClick={() => setNombre(t)}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              onOpenTagEditor();
-            }}
-          >
-            {t}
-          </button>
-        ))}
-        <button className="tag-btn-edit" onClick={onOpenTagEditor}>
-          &#9881;&#65039;
-        </button>
+        {!tagsReady ? (
+          [0, 1, 2, 3].map((i) => (
+            <span
+              key={i}
+              className="tag-skeleton"
+              aria-hidden="true"
+            />
+          ))
+        ) : (
+          <>
+            {tags.map((t, i) => (
+              <button
+                key={`${t}-${i}`}
+                className="tag-btn"
+                onClick={() => setNombre(t)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  onOpenTagEditor();
+                }}
+              >
+                {t}
+              </button>
+            ))}
+            <button className="tag-btn-edit" onClick={onOpenTagEditor}>
+              &#9881;&#65039;
+            </button>
+          </>
+        )}
       </div>
 
       <input

@@ -2,15 +2,21 @@ import { useCallback, useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 
+function toUser(firebaseUser) {
+  if (!firebaseUser) return null;
+  const { uid, displayName, email, photoURL } = firebaseUser;
+  return { uid, displayName, email, photoURL };
+}
+
 export function useAuth(showToast) {
-  const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState(() => toUser(auth.currentUser));
+  const [authReady, setAuthReady] = useState(() => !!auth.currentUser);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
       setAuthReady(true);
       if (u) {
-        setUser(u);
+        setUser(toUser(u));
         const nickname = u.displayName || u.email?.split("@")[0] || "Usuario";
         if (!localStorage.getItem("saludo_realizado")) {
           showToast(`Bienvenido, ${nickname}`, "success");

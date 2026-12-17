@@ -7,6 +7,7 @@ import HistoryList from "./components/HistoryList";
 import ConfirmModal from "./components/ConfirmModal";
 import TagEditorModal from "./components/TagEditorModal";
 import Toast from "./components/Toast";
+import AppSkeleton from "./components/AppSkeleton";
 import { useToast } from "./hooks/useToast";
 import { useAuth } from "./hooks/useAuth";
 import { useTags } from "./hooks/useTags";
@@ -19,7 +20,7 @@ import { exportarMovimientosPDF } from "./utils/pdf";
 function App() {
   const { toast, showToast } = useToast();
   const { user, authReady, login, logout } = useAuth(showToast);
-  const { tags, guardarTags } = useTags(user, showToast);
+  const { tags, tagsReady, guardarTags } = useTags(user, showToast);
   const { movimientos, registrar, eliminar } = useMovimientos(user, showToast);
   const { canInstall, promptInstall } = useInstallPrompt();
 
@@ -96,11 +97,11 @@ function App() {
     setTagEditorOpen(false);
   };
 
-if (!authReady && !user) {
-  return <div className="loading-screen">Sincronizando...</div>;
-}
+  if (!authReady) {
+    return <AppSkeleton />;
+  }
 
-return (
+  return (
     <div className="main-container">
       <div className="phone-screen">
         <Header
@@ -120,6 +121,7 @@ return (
 
         <TransactionForm
           tags={tags}
+          tagsReady={tagsReady}
           onRegistrar={registrar}
           onOpenTagEditor={() => setTagEditorOpen(true)}
         />
