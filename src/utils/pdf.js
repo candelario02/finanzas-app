@@ -5,10 +5,43 @@ const EMOJI_REGEX =
   /([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g;
 
 function limpiarEmojis(texto) {
-  return texto.replace(EMOJI_REGEX, "");
+  return String(texto ?? "").replace(EMOJI_REGEX, "");
 }
 
-export function exportarMovimientosPDF({ movimientos, fechaFiltro, ing, gas, bal }) {
+function esIOS() {
+  if (typeof navigator === "undefined") return false;
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+async function guardarPDF(docPDF, nombreArchivo) {
+  if (esIOS()) {
+    const blob = docPDF.output("blob");
+    const file = new File([blob], nombreArchivo, { type: "application/pdf" });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: nombreArchivo });
+      } catch (err) {
+        if (err?.name === "AbortError") return { cancelled: true };
+        throw err;
+      }
+      return {};
+    }
+
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return {};
+  }
+
+  docPDF.save(nombreArchivo);
+  return {};
+}
+
+export async function exportarMovimientosPDF({ movimientos, fechaFiltro, ing, gas, bal }) {
   if (!movimientos || movimientos.length === 0) {
     return { ok: false, error: "No hay datos para exportar" };
   }
@@ -86,7 +119,11 @@ export function exportarMovimientosPDF({ movimientos, fechaFiltro, ing, gas, bal
       headStyles: { fillColor: [0, 209, 178] },
     });
 
-    docPDF.save(`reporte_${fechaFiltro}.pdf`);
+    const resultado = await guardarPDF(
+      docPDF,
+      `reporte_${fechaFiltro}.pdf`,
+    );
+    if (resultado.cancelled) return { ok: false, cancelled: true };
     return { ok: true };
   } catch (err) {
     console.error("Error al generar PDF:", err);

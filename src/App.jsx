@@ -14,6 +14,7 @@ import { useMovimientos } from "./hooks/useMovimientos";
 import { useInstallPrompt } from "./hooks/useInstallPrompt";
 import { calcularStats } from "./utils/stats";
 import { fechaInputHoy, mesActual } from "./utils/format";
+import { exportarMovimientosPDF } from "./utils/pdf";
 
 function App() {
   const { toast, showToast } = useToast();
@@ -55,15 +56,20 @@ function App() {
   );
 
   const handleExportPDF = useCallback(async () => {
-    const { exportarMovimientosPDF } = await import("./utils/pdf");
-    const res = exportarMovimientosPDF({
-      movimientos: stats.filtrados,
-      fechaFiltro,
-      ing: stats.ing,
-      gas: stats.gas,
-      bal: stats.bal,
-    });
-    showToast(res.ok ? "PDF generado" : res.error, res.ok ? "success" : "error");
+    try {
+      const res = await exportarMovimientosPDF({
+        movimientos: stats.filtrados,
+        fechaFiltro,
+        ing: stats.ing,
+        gas: stats.gas,
+        bal: stats.bal,
+      });
+      if (res.cancelled) return;
+      showToast(res.ok ? "PDF generado" : res.error, res.ok ? "success" : "error");
+    } catch (err) {
+      console.error("Error al exportar PDF:", err);
+      showToast("Error al generar el PDF", "error");
+    }
   }, [stats, fechaFiltro, showToast]);
 
   const handleLogout = () =>

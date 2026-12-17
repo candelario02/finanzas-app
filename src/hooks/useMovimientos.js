@@ -70,17 +70,18 @@ export function useMovimientos(user, showToast) {
 
       setMovimientos((prev) => [nuevoMovimiento, ...prev]);
 
-      try {
-        const { id: _omit, ...datosFirestore } = nuevoMovimiento;
-        await addDoc(collection(db, "movimientos"), datosFirestore);
-        showToast("Movimiento registrado!", "success");
-        return true;
-      } catch (err) {
-        console.error("Error al guardar movimiento:", err);
-        showToast("Error al sincronizar. Se reintentara.", "error");
-        setMovimientos((prev) => prev.filter((m) => m.id !== tempId));
-        return false;
-      }
+      const { id: _omit, ...datosFirestore } = nuevoMovimiento;
+      addDoc(collection(db, "movimientos"), datosFirestore)
+        .then(() => {
+          showToast("Movimiento registrado!", "success");
+        })
+        .catch((err) => {
+          console.error("Error al guardar movimiento:", err);
+          showToast("Error al sincronizar movimiento", "error");
+          setMovimientos((prev) => prev.filter((m) => m.id !== tempId));
+        });
+
+      return true;
     },
     [user, showToast],
   );
