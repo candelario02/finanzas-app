@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
   onSnapshot,
   query,
+  setDoc,
   where,
 } from "firebase/firestore";
 import { db } from "../firebase";
@@ -56,9 +56,9 @@ export function useMovimientos(user, showToast) {
         return false;
       }
 
-      const tempId = `temp-${Date.now()}`;
+      const ref = doc(collection(db, "movimientos"));
       const nuevoMovimiento = {
-        id: tempId,
+        id: ref.id,
         uid: user.uid,
         nombre: nombre.trim(),
         monto: montoNum,
@@ -71,14 +71,14 @@ export function useMovimientos(user, showToast) {
       setMovimientos((prev) => [nuevoMovimiento, ...prev]);
 
       const { id: _omit, ...datosFirestore } = nuevoMovimiento;
-      addDoc(collection(db, "movimientos"), datosFirestore)
+      setDoc(ref, datosFirestore)
         .then(() => {
           showToast("Movimiento registrado!", "success");
         })
         .catch((err) => {
           console.error("Error al guardar movimiento:", err);
           showToast("Error al sincronizar movimiento", "error");
-          setMovimientos((prev) => prev.filter((m) => m.id !== tempId));
+          setMovimientos((prev) => prev.filter((m) => m.id !== ref.id));
         });
 
       return true;
@@ -92,6 +92,14 @@ export function useMovimientos(user, showToast) {
         showToast("No tienes permiso para eliminar este movimiento", "error");
         return;
       }
+
+      // Movimientos optimistas antiguos sin ID real de Firestore: solo
+      // se quitan de la UI, no existe documento que borrar en el servidor.
+      if (movimiento.id.startsWith("temp-")) {
+        setMovimientos((prev) => prev.filter((m) => m.id !== movimiento.id));
+        return;
+      }
+
       try {
         await deleteDoc(doc(db, "movimientos", movimiento.id));
       } catch (err) {
